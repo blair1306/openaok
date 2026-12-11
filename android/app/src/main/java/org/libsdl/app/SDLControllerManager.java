@@ -620,11 +620,46 @@ class SDLHapticHandler {
 }
 
 class SDLGenericMotionListener_API12 implements View.OnGenericMotionListener {
+    protected boolean handleStylusMotion(MotionEvent event) {
+        if (!event.isFromSource(InputDevice.SOURCE_STYLUS) &&
+            !event.isFromSource(InputDevice.SOURCE_BLUETOOTH_STYLUS)) {
+            return false;
+        }
+
+        int action = event.getActionMasked();
+        switch (action) {
+            case MotionEvent.ACTION_HOVER_ENTER:
+            case MotionEvent.ACTION_HOVER_MOVE:
+                SDLActivity.nativeStylusHover(true);
+                SDLActivity.onNativeMouse(SDLActivity.stylusMouseButtons(event, false),
+                                          MotionEvent.ACTION_HOVER_MOVE,
+                                          event.getX(0), event.getY(0), false);
+                return true;
+
+            case MotionEvent.ACTION_HOVER_EXIT:
+                SDLActivity.nativeStylusHover(false);
+                return true;
+
+            case MotionEvent.ACTION_BUTTON_PRESS:
+            case MotionEvent.ACTION_BUTTON_RELEASE:
+                int mouseAction = action == MotionEvent.ACTION_BUTTON_PRESS
+                    ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP;
+                SDLActivity.onNativeMouse(SDLActivity.stylusMouseButtons(event, false), mouseAction,
+                                          event.getX(0), event.getY(0), false);
+                return true;
+
+            default:
+                return false;
+        }
+    }
+
     // Generic Motion (mouse hover, joystick...) events go here
     @Override
     public boolean onGenericMotion(View v, MotionEvent event) {
         float x, y;
         int action;
+
+        if (handleStylusMotion(event)) return true;
 
         switch ( event.getSource() ) {
             case InputDevice.SOURCE_JOYSTICK:
@@ -754,6 +789,8 @@ class SDLGenericMotionListener_API26 extends SDLGenericMotionListener_API24 {
     public boolean onGenericMotion(View v, MotionEvent event) {
         float x, y;
         int action;
+
+        if (handleStylusMotion(event)) return true;
 
         switch ( event.getSource() ) {
             case InputDevice.SOURCE_JOYSTICK:

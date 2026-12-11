@@ -237,9 +237,10 @@ Some details keep the game playable by hand:
   never a touchpad.
 - Two taps on one unit land further apart than two clicks of a mouse, so the
   double-click radius is widened to 64 pixels.
-- Edge scrolling waits for a real mouse or a stick: a finger leaves the pointer
-  where it lifted, which may well be on an edge. On Android, `GameActivity`
-  tells the engine whether a mouse is plugged in.
+- Edge scrolling waits for a real mouse, a hovering stylus on Android, or a
+  stick: a finger leaves the pointer where it lifted, which may well be on an
+  edge. Stylus hover ends when the pen leaves range or the window loses focus.
+  `GameActivity` tells the engine whether a mouse is plugged in.
 - On iOS, a finger the system lets go of without telling the app (when a
   system gesture takes the touch over) is forgotten once it has gone
   unreported for 200 ms, so it cannot hold a pan open.

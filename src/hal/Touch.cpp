@@ -72,6 +72,7 @@ State g;
 
 // Written by the system's thread (GameActivity), read by the game's.
 std::atomic<bool> g_mouse{true};
+std::atomic<bool> g_stylus_hover{false};
 
 void Click(Uint8 button, float x, float y) {
     Pointer::Move(x, y, true);
@@ -313,7 +314,9 @@ void Enable() {
 
 bool Enabled() { return g.enabled; }
 
-bool MouseAttached() { return g_mouse || !Pointer::ByFinger(); }
+void SetStylusHover(bool hovering) { g_stylus_hover = hovering; }
+
+bool MouseAttached() { return g_mouse || g_stylus_hover || !Pointer::ByFinger(); }
 
 void TakeZoom(float& factor, float& x, float& y) {
     factor = g.zoom;
@@ -376,5 +379,10 @@ extern "C" JNIEXPORT void JNICALL Java_org_openaok_game_GameActivity_nativeMouse
     HAL::Touch::g_mouse = attached == JNI_TRUE;
     __android_log_print(ANDROID_LOG_INFO, "OpenAoK", "[Touch] mouse %s",
                         attached == JNI_TRUE ? "plugged in" : "not plugged in");
+}
+
+extern "C" JNIEXPORT void JNICALL Java_org_libsdl_app_SDLActivity_nativeStylusHover(
+    JNIEnv*, jclass, jboolean hovering) {
+    HAL::Touch::SetStylusHover(hovering == JNI_TRUE);
 }
 #endif

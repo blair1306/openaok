@@ -72,6 +72,10 @@ While a building is being placed, the finger slides it and lifting places it.
 A mouse plugged in works as on a desktop, edge scrolling included. The keyboard
 comes up whenever there is a line to type.
 
+A Samsung S Pen or other stylus moves the pointer while hovering. The tip
+clicks and drags like a mouse, the side button gives a right-click, and
+hovering at a screen edge scrolls the map.
+
 A game controller, a handheld's own controls or one paired, plays as the
 Switch's controller does, by the names on its buttons: L1 and R1 are L and R,
 L2 and R2 are ZL and ZR, Start is + and Back (Select) is −. The

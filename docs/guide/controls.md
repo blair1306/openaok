@@ -42,6 +42,9 @@ game is played as with a mouse:
 While a building is being placed, the finger slides it and lifting places it.
 A press on a text field brings up the system keyboard. A mouse, a trackpad or a
 hardware keyboard works as on a desktop; on Android the back gesture is Escape.
+On Android, the Samsung S Pen (and other styluses) moves the pointer while
+hovering; the tip acts as a precise mouse, the side button gives a right click,
+and hovering at a screen edge scrolls the map.
 
 ## Nintendo Switch
 

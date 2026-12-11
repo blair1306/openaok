@@ -38,11 +38,14 @@ void TakeZoom(float& factor, float& x, float& y);
 // Set once a frame by the game: whether the next touch aims.
 void SetAiming(bool aiming);
 
+// Whether an Android stylus is currently hovering over the screen.
+void SetStylusHover(bool hovering);
+
 // Whether the pointer is a mouse's: one is plugged in, as the system tells it
-// (Android), or a controller's stick moved the pointer last (hal/Pointer); a
-// machine without the controls is taken to have one. Edge scrolling needs
-// one: a finger leaves the pointer where it lifted, which may well be on an
-// edge.
+// (Android), a stylus is hovering, or a controller's stick moved the pointer
+// last (hal/Pointer); a machine without the controls is taken to have one.
+// Edge scrolling needs one: a finger leaves the pointer where it lifted,
+// which may well be on an edge.
 bool MouseAttached();
 
 } // namespace HAL::Touch

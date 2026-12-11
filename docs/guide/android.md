@@ -72,3 +72,6 @@ The [controls](/guide/controls#touch) are the touch screen's: tap to click,
 hold to right-click, two fingers to scroll and pinch to zoom. A game
 controller, such as a handheld's own controls, plays as the Switch's does
 ([game controllers](/guide/controls#game-controllers-on-android)).
+The Samsung S Pen and other styluses move the pointer on hover, click and drag
+with the tip, give a right-click with the side button, and scroll the map when
+hovered at a screen edge.

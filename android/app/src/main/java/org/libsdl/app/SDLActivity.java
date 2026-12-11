@@ -33,6 +33,7 @@ import android.view.Display;
 import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.PointerIcon;
 import android.view.Surface;
 import android.view.View;
@@ -919,6 +920,23 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     public static native boolean onNativeSoftReturnKey();
     public static native void onNativeKeyboardFocusLost();
     public static native void onNativeMouse(int button, int action, float x, float y, boolean relative);
+    static native void nativeStylusHover(boolean hovering);
+
+    static int stylusMouseButtons(MotionEvent event, boolean tipDown) {
+        int state = event.getButtonState();
+        int buttons = 0;
+        if (tipDown || (state & MotionEvent.BUTTON_PRIMARY) != 0) {
+            buttons |= MotionEvent.BUTTON_PRIMARY;
+        }
+        if ((state & (MotionEvent.BUTTON_SECONDARY | MotionEvent.BUTTON_STYLUS_PRIMARY |
+                      MotionEvent.BUTTON_STYLUS_SECONDARY)) != 0) {
+            buttons |= MotionEvent.BUTTON_SECONDARY;
+        }
+        if ((state & MotionEvent.BUTTON_TERTIARY) != 0) {
+            buttons |= MotionEvent.BUTTON_TERTIARY;
+        }
+        return buttons;
+    }
     public static native void onNativeTouch(int touchDevId, int pointerFingerId,
                                             int action, float x,
                                             float y, float p);

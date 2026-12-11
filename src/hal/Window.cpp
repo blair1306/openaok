@@ -252,6 +252,9 @@ void Window::TranslateEvent(SDL_Event& event) const {
         case SDL_WINDOWEVENT_DISPLAY_CHANGED:
             ConfineMouse();
             break;
+        case SDL_WINDOWEVENT_FOCUS_LOST:
+            Touch::SetStylusHover(false);
+            break;
         default:
             break;
         }

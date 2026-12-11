@@ -36,6 +36,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
 
     // Keep track of the surface size to normalize touch events
     protected float mWidth, mHeight;
+    private boolean mStylusTipDown;
 
     // Is SurfaceView ready for rendering
     public boolean mIsSurfaceReady;
@@ -214,6 +215,47 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
             touchDevId -= 1;
         }
 
+        if (hasStylus(event)) {
+            switch (action) {
+                case MotionEvent.ACTION_MOVE:
+                    for (i = 0; i < pointerCount; i++) {
+                        if (isStylus(event, i)) {
+                            sendStylusMouse(event, i, MotionEvent.ACTION_MOVE);
+                        } else {
+                            sendTouch(event, i, touchDevId);
+                        }
+                    }
+                    break;
+
+                case MotionEvent.ACTION_DOWN:
+                case MotionEvent.ACTION_POINTER_DOWN:
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_POINTER_UP:
+                    i = action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP
+                        ? 0 : event.getActionIndex();
+                    if (isStylus(event, i)) {
+                        sendStylusMouse(event, i, action);
+                    } else {
+                        sendTouch(event, i, touchDevId);
+                    }
+                    break;
+
+                case MotionEvent.ACTION_CANCEL:
+                    for (i = 0; i < pointerCount; i++) {
+                        if (isStylus(event, i)) {
+                            sendStylusMouse(event, i, MotionEvent.ACTION_CANCEL);
+                        } else {
+                            sendTouch(event, i, touchDevId, MotionEvent.ACTION_UP);
+                        }
+                    }
+                    break;
+
+                default:
+                    break;
+            }
+            return true;
+        }
+
         // 12290 = Samsung DeX mode desktop mouse
         // 12290 = 0x3002 = 0x2002 | 0x1002 = SOURCE_MOUSE | SOURCE_TOUCHSCREEN
         // 0x2   = SOURCE_CLASS_POINTER
@@ -297,6 +339,44 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
 
         return true;
    }
+
+    private static boolean isStylus(MotionEvent event, int index) {
+        int tool = event.getToolType(index);
+        return tool == MotionEvent.TOOL_TYPE_STYLUS || tool == MotionEvent.TOOL_TYPE_ERASER;
+    }
+
+    private static boolean hasStylus(MotionEvent event) {
+        for (int i = 0; i < event.getPointerCount(); i++) {
+            if (isStylus(event, i)) return true;
+        }
+        return false;
+    }
+
+    private void sendStylusMouse(MotionEvent event, int index, int action) {
+        int mouseAction = action;
+        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
+            mStylusTipDown = true;
+            mouseAction = MotionEvent.ACTION_DOWN;
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP ||
+                   action == MotionEvent.ACTION_CANCEL) {
+            mStylusTipDown = false;
+            mouseAction = MotionEvent.ACTION_UP;
+        }
+        int buttons = SDLActivity.stylusMouseButtons(event, mStylusTipDown);
+        if (!mStylusTipDown) buttons &= ~MotionEvent.BUTTON_PRIMARY;
+        SDLActivity.onNativeMouse(buttons, mouseAction, event.getX(index), event.getY(index), false);
+    }
+
+    private void sendTouch(MotionEvent event, int index, int touchDevId) {
+        sendTouch(event, index, touchDevId, event.getActionMasked());
+    }
+
+    private void sendTouch(MotionEvent event, int index, int touchDevId, int action) {
+        float x = event.getX(index) / mWidth;
+        float y = event.getY(index) / mHeight;
+        float pressure = Math.min(event.getPressure(index), 1.0f);
+        SDLActivity.onNativeTouch(touchDevId, event.getPointerId(index), action, x, y, pressure);
+    }
 
     // Sensor events
     public void enableSensor(int sensortype, boolean enabled) {
