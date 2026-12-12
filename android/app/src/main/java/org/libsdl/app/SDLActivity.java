@@ -922,6 +922,69 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     public static native void onNativeMouse(int button, int action, float x, float y, boolean relative);
     static native void nativeStylusHover(boolean hovering);
 
+    private static int stylusMouseState;
+    private static boolean stylusTipDown;
+
+    static synchronized void sendStylusMouse(MotionEvent event, int action) {
+        switch (action) {
+            case MotionEvent.ACTION_DOWN:
+            case MotionEvent.ACTION_POINTER_DOWN:
+                stylusTipDown = true;
+                break;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_POINTER_UP:
+            case MotionEvent.ACTION_CANCEL:
+                stylusTipDown = false;
+                break;
+            default:
+                break;
+        }
+
+        int nextState = stylusMouseButtons(event, stylusTipDown);
+        final int actionButton = event.getActionButton();
+        if (action == MotionEvent.ACTION_BUTTON_PRESS) {
+            nextState |= stylusMouseButton(actionButton);
+        } else if (action == MotionEvent.ACTION_BUTTON_RELEASE) {
+            nextState &= ~stylusMouseButton(actionButton);
+        } else if (action == MotionEvent.ACTION_HOVER_EXIT) {
+            nextState &= ~MotionEvent.BUTTON_SECONDARY;
+        } else if (action == MotionEvent.ACTION_CANCEL) {
+            nextState = 0;
+        }
+
+        int changed = stylusMouseState ^ nextState;
+        if (changed == 0) {
+            onNativeMouse(stylusMouseState, action == MotionEvent.ACTION_HOVER_ENTER ||
+                          action == MotionEvent.ACTION_HOVER_MOVE ||
+                          action == MotionEvent.ACTION_HOVER_EXIT
+                              ? MotionEvent.ACTION_HOVER_MOVE : MotionEvent.ACTION_MOVE,
+                          event.getX(0), event.getY(0), false);
+            return;
+        }
+
+        // SDL only emits button events for ACTION_DOWN/UP, not hover or move.
+        while (changed != 0) {
+            final int button = Integer.lowestOneBit(changed);
+            stylusMouseState ^= button;
+            final boolean pressed = (stylusMouseState & button) != 0;
+            onNativeMouse(stylusMouseState,
+                          pressed ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP,
+                          event.getX(0), event.getY(0), false);
+            changed &= ~button;
+        }
+    }
+
+    private static int stylusMouseButton(int button) {
+        if (button == MotionEvent.BUTTON_PRIMARY) return MotionEvent.BUTTON_PRIMARY;
+        if (button == MotionEvent.BUTTON_SECONDARY ||
+            button == MotionEvent.BUTTON_STYLUS_PRIMARY ||
+            button == MotionEvent.BUTTON_STYLUS_SECONDARY) {
+            return MotionEvent.BUTTON_SECONDARY;
+        }
+        if (button == MotionEvent.BUTTON_TERTIARY) return MotionEvent.BUTTON_TERTIARY;
+        return 0;
+    }
+
     static int stylusMouseButtons(MotionEvent event, boolean tipDown) {
         int state = event.getButtonState();
         int buttons = 0;

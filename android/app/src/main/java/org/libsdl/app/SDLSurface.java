@@ -220,7 +220,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
                 case MotionEvent.ACTION_MOVE:
                     for (i = 0; i < pointerCount; i++) {
                         if (isStylus(event, i)) {
-                            sendStylusMouse(event, i, MotionEvent.ACTION_MOVE);
+                            SDLActivity.sendStylusMouse(event, action);
                         } else {
                             sendTouch(event, i, touchDevId);
                         }
@@ -234,16 +234,21 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
                     i = action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP
                         ? 0 : event.getActionIndex();
                     if (isStylus(event, i)) {
-                        sendStylusMouse(event, i, action);
+                        SDLActivity.sendStylusMouse(event, action);
                     } else {
                         sendTouch(event, i, touchDevId);
                     }
                     break;
 
+                case MotionEvent.ACTION_BUTTON_PRESS:
+                case MotionEvent.ACTION_BUTTON_RELEASE:
+                    SDLActivity.sendStylusMouse(event, action);
+                    break;
+
                 case MotionEvent.ACTION_CANCEL:
                     for (i = 0; i < pointerCount; i++) {
                         if (isStylus(event, i)) {
-                            sendStylusMouse(event, i, MotionEvent.ACTION_CANCEL);
+                            SDLActivity.sendStylusMouse(event, MotionEvent.ACTION_CANCEL);
                         } else {
                             sendTouch(event, i, touchDevId, MotionEvent.ACTION_UP);
                         }
@@ -350,21 +355,6 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
             if (isStylus(event, i)) return true;
         }
         return false;
-    }
-
-    private void sendStylusMouse(MotionEvent event, int index, int action) {
-        int mouseAction = action;
-        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
-            mStylusTipDown = true;
-            mouseAction = MotionEvent.ACTION_DOWN;
-        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP ||
-                   action == MotionEvent.ACTION_CANCEL) {
-            mStylusTipDown = false;
-            mouseAction = MotionEvent.ACTION_UP;
-        }
-        int buttons = SDLActivity.stylusMouseButtons(event, mStylusTipDown);
-        if (!mStylusTipDown) buttons &= ~MotionEvent.BUTTON_PRIMARY;
-        SDLActivity.onNativeMouse(buttons, mouseAction, event.getX(index), event.getY(index), false);
     }
 
     private void sendTouch(MotionEvent event, int index, int touchDevId) {

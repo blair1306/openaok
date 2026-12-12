@@ -631,21 +631,17 @@ class SDLGenericMotionListener_API12 implements View.OnGenericMotionListener {
             case MotionEvent.ACTION_HOVER_ENTER:
             case MotionEvent.ACTION_HOVER_MOVE:
                 SDLActivity.nativeStylusHover(true);
-                SDLActivity.onNativeMouse(SDLActivity.stylusMouseButtons(event, false),
-                                          MotionEvent.ACTION_HOVER_MOVE,
-                                          event.getX(0), event.getY(0), false);
+                SDLActivity.sendStylusMouse(event, action);
                 return true;
 
             case MotionEvent.ACTION_HOVER_EXIT:
+                SDLActivity.sendStylusMouse(event, action);
                 SDLActivity.nativeStylusHover(false);
                 return true;
 
             case MotionEvent.ACTION_BUTTON_PRESS:
             case MotionEvent.ACTION_BUTTON_RELEASE:
-                int mouseAction = action == MotionEvent.ACTION_BUTTON_PRESS
-                    ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP;
-                SDLActivity.onNativeMouse(SDLActivity.stylusMouseButtons(event, false), mouseAction,
-                                          event.getX(0), event.getY(0), false);
+                SDLActivity.sendStylusMouse(event, action);
                 return true;
 
             default:
